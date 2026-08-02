@@ -1,0 +1,10 @@
+# frontend/.dockerignore — keeps the frontend Docker build context small.
+# frontend/Dockerfile does `COPY . .`, so excluding these avoids copying
+# node_modules, previous dist builds, and local env files into the image.
+
+node_modules/
+dist/
+.env
+.env.*
+*.log
+

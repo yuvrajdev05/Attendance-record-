@@ -1,0 +1,38 @@
+# Root .dockerignore — keeps Docker build context small when building
+# from the repository root (used by the root Dockerfile).
+
+# Dependencies / build outputs
+node_modules/
+dist/
+build/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local env & secrets
+.env
+.env.local
+.env.*
+
+# Local databases
+*.db
+*.sqlite3
+
+# Logs & diagnostic output
+*.log
+build_fp.txt
+diag.txt
+fp_test*.txt
+pytest_out.txt
+tsc*.txt
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+

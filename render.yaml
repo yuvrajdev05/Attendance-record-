@@ -22,16 +22,17 @@
 
 services:
   # ---------------------------------------------------------------------------
-  # Backend: FastAPI + Uvicorn (Python 3.12)
+  # Backend: FastAPI + Uvicorn (Python 3.12) — Docker image
   # ---------------------------------------------------------------------------
+  # Built from backend/Dockerfile (rootDir: backend + dockerfilePath: ./Dockerfile).
+  # That Dockerfile runs `alembic upgrade head && uvicorn ... $PORT`, so no
+  # separate build/start commands are required.
   - type: web
     name: attendai-api
-    runtime: python
+    runtime: docker
     plan: free
     rootDir: backend
-
-    buildCommand: pip install -r requirements.txt
-    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /health
 
     envVars:

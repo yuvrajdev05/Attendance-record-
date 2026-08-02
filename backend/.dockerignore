@@ -1,0 +1,17 @@
+# backend/.dockerignore — keeps the backend Docker build context small.
+# backend/Dockerfile does `COPY . .`, so excluding these avoids copying the
+# local virtualenv, caches, and local databases into the image.
+
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+*.db
+*.sqlite3
+*.log
+
