@@ -26,6 +26,21 @@ export interface RegisterPayload {
   password: string;
 }
 
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ForgotPasswordResponse {
+  message: string;
+  reset_token?: string | null;
+  dev_mode?: boolean;
+}
+
+export interface ResetPasswordPayload {
+  token: string;
+  new_password: string;
+}
+
 // ---- Subjects ----
 export interface Subject {
   id: string;

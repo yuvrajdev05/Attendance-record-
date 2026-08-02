@@ -1,5 +1,13 @@
 import { apiClient, tokenStore } from "./client";
-import type { AuthResponse, LoginPayload, RegisterPayload, User } from "@/types";
+import type {
+  AuthResponse,
+  ForgotPasswordPayload,
+  ForgotPasswordResponse,
+  LoginPayload,
+  RegisterPayload,
+  ResetPasswordPayload,
+  User,
+} from "@/types";
 
 export async function login(payload: LoginPayload): Promise<AuthResponse> {
   const { data } = await apiClient.post<AuthResponse>("/auth/login", payload);
@@ -29,5 +37,19 @@ export async function getMe(): Promise<User> {
 export async function updateMe(payload: Partial<Pick<User, "full_name">>): Promise<User> {
   const { data } = await apiClient.patch<User>("/users/me", payload);
   return data;
+}
+
+export async function forgotPassword(
+  payload: ForgotPasswordPayload
+): Promise<ForgotPasswordResponse> {
+  const { data } = await apiClient.post<ForgotPasswordResponse>(
+    "/auth/forgot-password",
+    payload
+  );
+  return data;
+}
+
+export async function resetPassword(payload: ResetPasswordPayload): Promise<void> {
+  await apiClient.post("/auth/reset-password", payload);
 }
 

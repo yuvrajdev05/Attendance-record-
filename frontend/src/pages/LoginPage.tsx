@@ -4,6 +4,9 @@ import { motion } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 import { getErrorMessage } from "@/api";
 
+const DEMO_EMAIL = "demo@attendai.app";
+const DEMO_PASSWORD = "demo1234";
+
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -15,6 +18,12 @@ export default function LoginPage() {
 
   const from = (location.state as { from?: { pathname: string } } | null)?.from
     ?.pathname;
+
+  function fillDemo() {
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASSWORD);
+    setError(null);
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -83,17 +92,33 @@ export default function LoginPage() {
         <button type="submit" className="btn-primary w-full" disabled={isSubmitting}>
           {isSubmitting ? "Logging in..." : "Log In"}
         </button>
+
+        <button
+          type="button"
+          onClick={fillDemo}
+          className="btn-ghost w-full border border-dashed"
+        >
+          Use demo account
+        </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
-        Don&apos;t have an account?{" "}
+      <div className="mt-4 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
         <Link
-          to="/register"
+          to="/forgot-password"
           className="font-semibold text-primary hover:underline"
         >
-          Create one
+          Forgot password?
         </Link>
-      </p>
+        <span>
+          Don&apos;t have an account?{" "}
+          <Link
+            to="/register"
+            className="font-semibold text-primary hover:underline"
+          >
+            Create one
+          </Link>
+        </span>
+      </div>
     </motion.div>
   );
 }
