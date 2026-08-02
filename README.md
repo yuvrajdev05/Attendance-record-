@@ -97,6 +97,27 @@ docker compose up --build
 
 ---
 
+## 🚀 Deploy to Render (Blueprint)
+
+This repo ships a [`render.yaml`](render.yaml) blueprint that provisions three
+resources automatically: **PostgreSQL**, the **FastAPI backend** (Docker image
+built from `backend/Dockerfile`), and the **React frontend** (static site).
+
+1. Push this repo to GitHub.
+2. In the [Render Dashboard](https://render.com) click **New +** → **Blueprint**.
+3. Select the repo and confirm. Render reads `render.yaml` and provisions all
+   services with the correct root directories and Dockerfiles automatically —
+   no manual "Root Directory" or "Dockerfile" overrides needed.
+4. After the first deploy, update the placeholder URLs in the Render dashboard:
+   - Backend → **Environment** → `BACKEND_CORS_ORIGINS` → your real frontend URL.
+   - Frontend → **Environment** → `VITE_API_BASE_URL` → your real backend URL + `/api/v1`.
+
+**Fallback (manual "New Web Service → Docker"):** a root-level `Dockerfile` is
+included so even a Docker deploy with the repo root as the build context works —
+it builds the FastAPI backend and runs migrations + Uvicorn on `$PORT`.
+
+---
+
 ## 📖 Documentation
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Full system architecture, API design, database schema, and module roadmap.
