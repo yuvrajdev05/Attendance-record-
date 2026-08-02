@@ -1,0 +1,2 @@
+"""AttendAI backend application package."""
+

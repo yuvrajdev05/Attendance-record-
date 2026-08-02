@@ -1,0 +1,2 @@
+# SQLAlchemy models (User, Subject, AttendanceRecord, Notification, UserSettings, RefreshToken)
+
