@@ -1,18 +1,27 @@
 from datetime import datetime, timedelta, timezone
+from typing import Optional
+from uuid import UUID
+
+from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.exceptions import conflict, unauthorized
 from app.core.security import (
     create_access_token,
     create_refresh_token,
+    create_reset_token,
     decode_token,
     hash_password,
     verify_password,
 )
 from app.models.user import User
 from app.repositories.user import RefreshTokenRepository, UserRepository
-from app.schemas.auth import LoginRequest, RegisterRequest
-from sqlalchemy.orm import Session
+from app.schemas.auth import (
+    ForgotPasswordRequest,
+    LoginRequest,
+    RegisterRequest,
+    ResetPasswordRequest,
+)
 
 
 class AuthService:
@@ -63,6 +72,47 @@ class AuthService:
 
     def logout(self, token: str) -> None:
         self.refresh_tokens.revoke(token)
+
+    def forgot_password(self, payload: ForgotPasswordRequest) -> Optional[str]:
+        """Generate a short-lived password-reset token for an email.
+
+        Returns None if the email does not exist (indistinguishable from a
+        valid email for security). In dev mode (no SMTP), the token is
+        returned directly so the flow can be tested end-to-end.
+        """
+        user = self.users.get_by_email(payload.email)
+        if not user:
+            return None
+        # Invalidate existing refresh tokens so any live sessions are signed out.
+        self.refresh_tokens.revoke_all_for_user(user.id)
+        self.db.commit()
+        return create_reset_token(
+            user.id,
+            expires_delta=timedelta(minutes=settings.RESET_TOKEN_EXPIRE_MINUTES),
+        )
+
+    def reset_password(self, payload: ResetPasswordRequest) -> bool:
+        """Validate a reset token and set a new password.
+
+        Returns True on success, False if the token is invalid/expired.
+        """
+        data = decode_token(payload.token)
+        if not data or data.get("type") != "reset":
+            return False
+        raw_user_id = data.get("sub")
+        if not raw_user_id:
+            return False
+        try:
+            user_id = UUID(str(raw_user_id))
+        except ValueError:
+            return False
+        user = self.users.get_by_id(user_id)
+        if not user or not user.is_active:
+            return False
+        user.hashed_password = hash_password(payload.new_password)
+        self.db.flush()
+        self.db.commit()
+        return True
 
     def _issue_refresh_token(self, user_id) -> str:
         token = create_refresh_token(user_id)

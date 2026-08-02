@@ -20,6 +20,15 @@ build/
 *.log
 npm-debug.log*
 
+# Local diagnostic / test output (never commit)
+build_fp.txt
+diag.txt
+fp_test.txt
+fp_test2.txt
+pytest_out.txt
+tsc.txt
+tsc2.txt
+
 # Editor
 .vscode/
 .idea/

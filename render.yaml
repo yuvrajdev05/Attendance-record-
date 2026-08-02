@@ -1,0 +1,93 @@
+# =============================================================================
+# render.yaml — Render Blueprint for AttendAI
+# =============================================================================
+# How to deploy:
+#   1. Push this repository to GitHub / GitLab.
+#   2. In the Render Dashboard click "New +" -> "Blueprint".
+#   3. Select the repo and confirm. Render provisions all three resources below
+#      automatically and runs the configured build/start commands.
+#
+# Resources created:
+#   1. attendai-db    -> PostgreSQL 16 database
+#   2. attendai-api   -> FastAPI (Uvicorn) backend web service
+#   3. attendai       -> React + Vite static site (SPA)
+#
+# NOTE: If the auto-generated service names below are taken, Render appends a
+# random suffix to the URLs (e.g. https://attendai-abc123.onrender.com).
+# After the first deploy, update the two placeholder URLs to match your real
+# URLs:
+#   * BACKEND_CORS_ORIGINS (api service env)      -> your real frontend URL
+#   * VITE_API_BASE_URL     (frontend service env)-> your real backend URL
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # Backend: FastAPI + Uvicorn (Python 3.12)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: attendai-api
+    runtime: python
+    plan: free
+    rootDir: backend
+
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+
+    envVars:
+      - key: APP_NAME
+        value: AttendAI
+      - key: API_V1_PREFIX
+        value: /api/v1
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      # Comma-separated list parsed by app/core/config.py. Update this to your
+      # real frontend URL after the first deploy.
+      - key: BACKEND_CORS_ORIGINS
+        value: https://attendai.onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: attendai-db
+          property: connectionString
+
+  # ---------------------------------------------------------------------------
+  # Frontend: React + Vite static site (SPA)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: attendai
+    runtime: static
+    plan: free
+    rootDir: frontend
+
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+
+    # SPA fallback: every non-static-file request is served index.html so
+    # client-side routes (/login, /dashboard, ...) work on refresh.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+    envVars:
+      # Read by src/api/client.ts via import.meta.env.VITE_API_BASE_URL.
+      # Update this to your real backend URL after the first deploy.
+      - key: VITE_API_BASE_URL
+        value: https://attendai-api.onrender.com/api/v1
+
+# -----------------------------------------------------------------------------
+# Database: PostgreSQL 16
+# -----------------------------------------------------------------------------
+databases:
+  - name: attendai-db
+    plan: free
+    databaseName: attendai
+    user: attendai
+    ipAllowList: [] # Render-only access by default
+

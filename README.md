@@ -15,6 +15,23 @@
 - Attendance risk warnings (default threshold: **75%**)
 - *(Future)* AI-powered predictions, recovery suggestions & study planner
 
+## 🔑 Demo Account
+
+Try the app instantly with pre-seeded sample data (4 subjects, 2 months of attendance history, notifications):
+
+```
+Email:    demo@attendai.app
+Password: demo1234
+```
+
+You can also use the **"Use demo account"** button on the login page to auto-fill these credentials.
+To (re)seed the demo data:
+
+```bash
+cd backend
+python scripts/seed_demo.py
+```
+
 ---
 
 ## 🛠 Tech Stack
@@ -95,7 +112,8 @@ docker compose up --build
 | 3 | React Setup | ✅ Done |
 | 4 | FastAPI Setup | ✅ Done |
 | 5 | PostgreSQL Configuration | ✅ Done |
-| 6 | Auth Module (frontend + backend integration) | 🔜 Next |
+| 6 | Auth Module (frontend + backend integration) | ✅ Done |
+| — | Responsive Design (Phone + Desktop) | ✅ Done |
 | 7 | Subject Module | — |
 | ... | (remaining modules) | — |
 

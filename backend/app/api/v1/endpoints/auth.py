@@ -1,14 +1,18 @@
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.deps import get_current_user
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import (
     AuthResponse,
+    ForgotPasswordRequest,
+    ForgotPasswordResponse,
     LoginRequest,
     RefreshRequest,
     RegisterRequest,
+    ResetPasswordRequest,
     UserResponse,
 )
 from app.services.auth import AuthService
@@ -72,4 +76,36 @@ def logout(request: Request, db: Session = Depends(get_db)):
     token = body.get("refresh_token") if isinstance(body, dict) else None
     if token:
         AuthService(db).logout(token)
+
+
+@router.post("/forgot-password", response_model=ForgotPasswordResponse)
+def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
+    """Request a password-reset token.
+
+    In dev mode (no SMTP configured) the token is returned directly so the
+    flow is testable end-to-end. When a real email provider is added, this
+    endpoint will send an email instead.
+    """
+    service = AuthService(db)
+    token = service.forgot_password(payload)
+    # Always return the same message so we don't leak which emails exist.
+    if settings.DEBUG and token:
+        return ForgotPasswordResponse(
+            message="Password reset requested. Check your inbox (dev token shown below).",
+            reset_token=token,
+            dev_mode=True,
+        )
+    return ForgotPasswordResponse(
+        message="If that email exists, a reset link has been sent."
+    )
+
+
+@router.post("/reset-password", status_code=204)
+def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db)):
+    """Set a new password using a valid reset token."""
+    from app.core.exceptions import bad_request
+
+    ok = AuthService(db).reset_password(payload)
+    if not ok:
+        raise bad_request("Invalid or expired reset token")
 

@@ -1,0 +1,5 @@
+# Procfile for Render web services (used when deploying the backend without the
+# render.yaml blueprint, e.g. from the Render dashboard "New Web Service" flow).
+# Runs Alembic migrations first, then starts Uvicorn on Render's $PORT.
+web: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+

@@ -28,6 +28,26 @@ def create_access_token(
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
+def create_reset_token(
+    subject: Union[str, int], expires_delta: Optional[timedelta] = None
+) -> str:
+    """Short-lived, single-purpose token for password reset.
+
+    Uses its own ``type`` claim so it can never be used as an access token
+    or refresh token, and vice-versa.
+    """
+    expire = datetime.now(timezone.utc) + (
+        expires_delta or timedelta(minutes=settings.RESET_TOKEN_EXPIRE_MINUTES)
+    )
+    payload: dict[str, Any] = {
+        "jti": uuid.uuid4().hex,
+        "sub": str(subject),
+        "exp": expire,
+        "type": "reset",
+    }
+    return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+
+
 def create_refresh_token(
     subject: Union[str, int], expires_delta: Optional[timedelta] = None
 ) -> str:
